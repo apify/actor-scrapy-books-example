@@ -3,10 +3,10 @@ name = "scrapy-books-example"
 version = "0.0.0" # not used by Apify
 description = "" # not used by Apify
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.15"
 dependencies = [
-    "apify[scrapy] >= 4.0.0, < 5.0.0",
-    "scrapy < 3.0.0",
+    "apify[scrapy] >= 4.3.0, < 5.0.0",
+    "scrapy >= 2.20.0, < 3.0.0",
 ]
 
 [dependency-groups]
@@ -27,6 +27,7 @@ include = ["actor_scrapy_books_example/**/*.py"]
 select = ["ALL"]
 ignore = [
     "COM812", # This rule may cause conflicts when used with the formatter
+    "CPY001", # Missing copyright notice at top of file
     "D100",   # Missing docstring in public module
     "D104",   # Missing docstring in public package
     "D107",   # Missing docstring in `__init__`
@@ -46,24 +47,26 @@ indent-style = "space"
 "**/__init__.py" = [
     "F401", # Unused imports
 ]
-"**/__main__.py" = [
-    "E402", # Module-level import not at top of file (Scrapy reactor must be installed first)
-]
 
 [tool.ruff.lint.flake8-quotes]
 docstring-quotes = "double"
 inline-quotes = "single"
 
 [tool.ty.environment]
-python-version = "3.14"
+python-version = "3.15"
 
 [tool.ty.src]
 include = ["actor_scrapy_books_example"]
 
-# Run as `python -m actor_scrapy_books_example` from the repo root; ty doesn't fully
-# resolve this run-as-package pattern yet, so we ignore unresolved-import errors.
 [tool.ty.rules]
-unresolved-import = "ignore"
+unused-ignore-comment = "error"
+
+# Scrapy declares `Spider.parse` as a `CallbackT` attribute for type checkers, so every `def parse` override narrows it.
+[[tool.ty.overrides]]
+include = ["actor_scrapy_books_example/spiders/*.py"]
+
+[tool.ty.overrides.rules]
+incompatible-mutable-override = "ignore"
 
 [tool.poe.tasks]
 install-dev = "uv sync --all-extras"

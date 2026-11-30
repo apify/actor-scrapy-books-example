@@ -2,10 +2,9 @@ from __future__ import annotations
 
 from apify import Actor
 from apify.scrapy import apply_apify_settings
-from scrapy.crawler import CrawlerRunner
-from scrapy.utils.defer import deferred_to_future
+from scrapy.crawler import AsyncCrawlerRunner
 
-# Import your Scrapy spider here
+# Import your Scrapy spider here.
 from .spiders.book import BookSpider as Spider
 
 
@@ -21,7 +20,6 @@ async def main() -> None:
         # Get Scrapy project settings with custom configurations.
         settings = apply_apify_settings(proxy_config=proxy_config)
 
-        # Create CrawlerRunner and execute the Scrapy spider.
-        crawler_runner = CrawlerRunner(settings)
-        crawl_deferred = crawler_runner.crawl(Spider)
-        await deferred_to_future(crawl_deferred)
+        # Run the Scrapy spider.
+        crawler_runner = AsyncCrawlerRunner(settings)
+        await crawler_runner.crawl(Spider)
