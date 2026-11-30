@@ -10,10 +10,11 @@ NEWSPIDER_MODULE = 'actor_scrapy_books_example.spiders'
 # Obey robots.txt rules
 ROBOTSTXT_OBEY = True
 
-# Set settings whose default value is deprecated to a future-proof value
-REQUEST_FINGERPRINTER_IMPLEMENTATION = '2.7'
-TWISTED_REACTOR = 'twisted.internet.asyncioreactor.AsyncioSelectorReactor'
+TELNETCONSOLE_ENABLED = False
 FEED_EXPORT_ENCODING = 'utf-8'
+
+# Don't change the Twisted reactor unless you know what you're doing.
+TWISTED_REACTOR = 'twisted.internet.asyncioreactor.AsyncioSelectorReactor'
 
 ITEM_PIPELINES = {
     'actor_scrapy_books_example.pipelines.CleaningPipeline': 100,

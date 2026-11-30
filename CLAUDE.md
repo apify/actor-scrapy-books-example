@@ -11,15 +11,17 @@ and stores items in the run's default dataset.
 ## How it runs (important)
 
 The Actor entrypoint is **`python -m actor_scrapy_books_example`**, *not*
-`scrapy crawl`. The order in `__main__.py` matters:
+`scrapy crawl`. `__main__.py`:
 
-1. `install_reactor('...AsyncioSelectorReactor')` — must happen before any other
-   Twisted/Scrapy import.
-2. set `SCRAPY_SETTINGS_MODULE = 'actor_scrapy_books_example.settings'`.
-3. `run_scrapy_actor(main())` (from `apify.scrapy`).
+1. sets `SCRAPY_SETTINGS_MODULE = 'actor_scrapy_books_example.settings'`.
+2. calls `run_scrapy_actor(main())` (from `apify.scrapy`), which installs
+   Twisted's `AsyncioSelectorReactor` and runs the coroutine on it. Importing
+   `scrapy.crawler` and the spider before this call is fine; importing
+   `twisted.internet.reactor` or creating a `CrawlerProcess` before it is not,
+   because both install a reactor.
 
 `main.py` reads input, builds settings via `apply_apify_settings(proxy_config=...)`,
-and runs `BookSpider` through a `CrawlerRunner`. Because the settings module is
+and runs `BookSpider` through an `AsyncCrawlerRunner`. Because the settings module is
 set in code, `scrapy.cfg` is only needed to run as a *plain* Scrapy project
 (`scrapy crawl book_spider`) — it is not used by the Actor and is not copied
 into the image.
@@ -27,7 +29,7 @@ into the image.
 ## Layout
 
 - `actor_scrapy_books_example/`
-  - `__main__.py` — reactor install + Actor bootstrap (see above).
+  - `__main__.py` — Actor bootstrap (see above).
   - `main.py` — Apify Actor coroutine; wires proxy + runs the spider.
   - `spiders/book.py` — `BookSpider`: parses listing pages, yields a `BookItem`
     per product, follows pagination. `DEPTH_LIMIT = 50` (50 listing pages).
@@ -53,18 +55,16 @@ apify run --purge            # run as an Actor locally (uses the local .venv, no
 apify run -i '{}'            # pass {} to skip Apify Proxy when not logged in
 ```
 
-The README's `make install-dev` / `scrapy crawl` instructions are stale: the
-Makefile was replaced by poe, and the Actor runs via `python -m ...`.
-
 ## Conventions / gotchas
 
-- Scrapy class attrs (`start_urls`, `allowed_domains`) keep `# noqa: RUF012`;
-  `__main__.py`'s late imports keep `# noqa: E402` (reactor must install first).
+- Scrapy class attrs (`start_urls`, `allowed_domains`) keep `# noqa: RUF012`.
+- ty's `incompatible-mutable-override` is off for `spiders/` in `pyproject.toml`:
+  Scrapy types `Spider.parse` as an attribute, so every `def parse` trips it.
 - ruff: line length 120, single quotes, `select = ["ALL"]` with the ignores in
   `pyproject.toml`; types via ty. Keep `uv run poe check-code` green.
-- Python 3.14 across `.python-version`, ty, CI, and the Docker base.
+- Python 3.15 across `.python-version`, ty, CI, and the Docker base.
 - The Dockerfile uses the uv-in-Docker BuildKit pattern (uv binary from
-  `ghcr.io/astral-sh/uv:0.11`, `uv sync --locked --no-dev`); build with BuildKit.
+  `ghcr.io/astral-sh/uv:0.13`, `uv sync --locked --no-dev`); build with BuildKit.
 - Commit `uv.lock` whenever dependencies change.
 
 ## GitHub Actions

@@ -1,13 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from scrapy.exceptions import DropItem
 
 from .items import BookItem
-
-if TYPE_CHECKING:
-    from scrapy import Spider
 
 # Maps the rating word scraped from the CSS class (e.g. 'star-rating Three') to an int.
 RATING_WORDS = {
@@ -22,8 +17,7 @@ RATING_WORDS = {
 class CleaningPipeline:
     """Clean scraped data, dropping any item whose required fields are missing or malformed."""
 
-    # `spider` is required by the Scrapy item-pipeline interface but unused here.
-    def process_item(self, item: BookItem, spider: Spider) -> BookItem:  # noqa: ARG002
+    def process_item(self, item: BookItem) -> BookItem:
         """Normalize the raw scraped fields into typed values.
 
         Raises:
