@@ -5,8 +5,8 @@ description = "" # not used by Apify
 readme = "README.md"
 requires-python = ">=3.15"
 dependencies = [
-    "apify[scrapy] >= 4.3.0, < 5.0.0",
-    "scrapy >= 2.20.0, < 3.0.0",
+    "apify[scrapy] >= 4.0.0, < 5.0.0",
+    "scrapy < 3.0.0",
 ]
 
 [dependency-groups]

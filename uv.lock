@@ -1131,8 +1131,8 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "apify", extras = ["scrapy"], specifier = ">=4.3.0,<5.0.0" },
-    { name = "scrapy", specifier = ">=2.20.0,<3.0.0" },
+    { name = "apify", extras = ["scrapy"], specifier = ">=4.0.0,<5.0.0" },
+    { name = "scrapy", specifier = "<3.0.0" },
 ]
 
 [package.metadata.requires-dev]
