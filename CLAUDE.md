@@ -15,8 +15,10 @@ The Actor entrypoint is **`python -m actor_scrapy_books_example`**, *not*
 
 1. sets `SCRAPY_SETTINGS_MODULE = 'actor_scrapy_books_example.settings'`.
 2. calls `run_scrapy_actor(main())` (from `apify.scrapy`), which installs
-   Twisted's `AsyncioSelectorReactor` and runs the coroutine on it. Don't import
-   anything that installs a reactor before this call.
+   Twisted's `AsyncioSelectorReactor` and runs the coroutine on it. Importing
+   `scrapy.crawler` and the spider before this call is fine; importing
+   `twisted.internet.reactor` or creating a `CrawlerProcess` before it is not,
+   because both install a reactor.
 
 `main.py` reads input, builds settings via `apply_apify_settings(proxy_config=...)`,
 and runs `BookSpider` through an `AsyncCrawlerRunner`. Because the settings module is
